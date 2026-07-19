@@ -13,11 +13,25 @@ using namespace std;
 int main(int argc, char** argv) {
 
     if (argc < 2) {
-        cerr << "Usage: " << argv[0] << " path-to-audio-file" << endl;
+        cerr << "Usage: " << argv[0] << " path-to-audio-file path-to-model" << endl;
         return 1;
     }
     
     string input_path = argv[1];
+
+    std::string model_path;
+    if (argc >= 3) {
+        model_path = argv[2];
+    } else {
+        const char * env_path = getenv("WHISPER_MODEL_PATH");
+        if (env_path != nullptr) {
+            model_path = env_path;
+        } else {
+            cerr << "No model path given. Specify one or set WHSIPER_MODEL_PATH." << endl;
+            return 1;
+        }
+    }
+
     string wav_path = "/tmp/transcribe_" + std::to_string(getpid()) + ".wav"; 
 
     // ffmpeg command to convert to wav from qta
@@ -127,7 +141,7 @@ int main(int argc, char** argv) {
     // use the data.
     cerr << pcmf32.size();
 
-    struct whisper_context * ctx = whisper_init_from_file("/Users/samuelsullins/dev/projects/transcribe.mess/whisper.cpp/models/ggml-medium.bin");
+    struct whisper_context * ctx = whisper_init_from_file(model_path.c_str());
     if (ctx == nullptr) {
         cerr << "Failed to load model." << endl;
         whisper_free(ctx);
